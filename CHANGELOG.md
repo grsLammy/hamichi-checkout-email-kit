@@ -4,6 +4,9 @@
 
 First npm package release, prepared from the Gumroad Checkout Email Kit 1.0.0. Licensed under MIT.
 
+- 51 tests. Coverage gates are 100% for lines, branches, and functions.
+- `handleCheckoutEmail` no longer has an unreachable `missing_email` path after a `ready` buyer (that case is already handled by `applyCheckoutEmailEvent`). Ignored events always carry an `eventType`, so the unused `unknown` fallback was removed.
+
 - Package name is `@hamichi/checkout-email-kit`.
 - `resolveBuyer()` builds a `BuyerRecord` from a Checkout Session. Email order: `customer_details.email`, `customer_email` (prefill), Customer, invoice, charge / PaymentIntent. Optional fetch hooks, never invents an address.
 - Guest vs Customer, including Payment Links. Name, phone, billing and shipping address (`collected_information.shipping_details` first), promotional consent.

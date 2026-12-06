@@ -17,7 +17,7 @@ Build them with `checkoutSession()` and `checkoutSessionEvent()` from `@hamichi/
 | Your mailer throws on the first try | Stripe's retry sends it. Not lost, not doubled |
 | `payment_status: "something_new"` | No send (fail closed) |
 
-The kit's own suite (`npm test`, 44 tests) covers these and more.
+The kit's own suite (`npm test`, 51 tests) covers these and more.
 
 ## Prompt for your AI tool
 

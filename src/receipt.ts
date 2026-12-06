@@ -16,11 +16,26 @@ export type SendReceiptResult =
  * If `send` throws, the claim is released so Stripe's retry (or yours) can try again.
  * Key anything `send` writes by `buyer.sessionId`.
  */
+export type SendReceiptClaimResult = Exclude<SendReceiptResult, { kind: "missing_email" }>;
+
+export async function sendReceiptOnce(options: {
+  buyer: BuyerRecord & { email: string };
+  send: (buyer: BuyerRecord) => Promise<void>;
+  store?: IdempotencyStore;
+  /** How long a claim is held before another instance may take over. Default 60s. */
+  leaseMs?: number;
+}): Promise<SendReceiptClaimResult>;
 export async function sendReceiptOnce(options: {
   buyer: BuyerRecord;
   send: (buyer: BuyerRecord) => Promise<void>;
   store?: IdempotencyStore;
   /** How long a claim is held before another instance may take over. Default 60s. */
+  leaseMs?: number;
+}): Promise<SendReceiptResult>;
+export async function sendReceiptOnce(options: {
+  buyer: BuyerRecord;
+  send: (buyer: BuyerRecord) => Promise<void>;
+  store?: IdempotencyStore;
   leaseMs?: number;
 }): Promise<SendReceiptResult> {
   if (!options.buyer.email) return { kind: "missing_email", buyer: options.buyer };
@@ -73,14 +88,12 @@ export async function handleCheckoutEmail(options: HandleCheckoutEmailOptions): 
     ...(store ? { store } : {}),
     ...(leaseMs !== undefined ? { leaseMs } : {}),
   });
+  // "ready" already requires buyer.email, so sendReceiptOnce cannot return missing_email here.
   if (sent.kind === "sent") return { kind: "sent", buyer: sent.buyer, eventId: applied.eventId };
   if (sent.kind === "already_sent") {
     return { kind: "already_sent", sessionId: sent.sessionId, eventId: applied.eventId, buyer: applied.buyer };
   }
-  if (sent.kind === "in_progress") {
-    return { kind: "in_progress", sessionId: sent.sessionId, eventId: applied.eventId };
-  }
-  return { kind: "missing_email", buyer: sent.buyer, eventId: applied.eventId, next: "none" };
+  return { kind: "in_progress", sessionId: sent.sessionId, eventId: applied.eventId };
 }
 
 /**

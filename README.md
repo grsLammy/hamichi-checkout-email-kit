@@ -126,7 +126,7 @@ If you install the package from npm, copy the "Rule one" section from this repo'
 
 ```bash
 npm ci
-npm test            # 44 tests
+npm test            # 51 tests
 npm run verify      # typecheck + lint + coverage gate + CommonJS load check
 ```
 

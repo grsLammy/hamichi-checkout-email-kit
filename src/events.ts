@@ -18,7 +18,8 @@ export interface CheckoutEmailEvent {
 
 export type ParseEventResult =
   | { ok: true; event: CheckoutEmailEvent }
-  | { ok: false; reason: "invalid_event" | "thin_event_not_supported" | "ignored"; eventType?: string };
+  | { ok: false; reason: "invalid_event" | "thin_event_not_supported" }
+  | { ok: false; reason: "ignored"; eventType: string };
 
 const HANDLED: ReadonlySet<string> = new Set([
   "checkout.session.completed",
@@ -64,7 +65,7 @@ export type ApplyCheckoutEmailResult =
   | { kind: "unknown_payment_status"; buyer: BuyerRecord; eventId: string }
   | { kind: "async_payment_failed"; buyer: BuyerRecord; eventId: string }
   | { kind: "missing_email"; buyer: BuyerRecord; eventId: string; next: EmailNextStep }
-  | { kind: "ready"; buyer: BuyerRecord; eventId: string };
+  | { kind: "ready"; buyer: BuyerRecord & { email: string }; eventId: string };
 
 export type ApplyCheckoutEmailOptions = Omit<ResolveBuyerOptions, "session">;
 
@@ -76,7 +77,7 @@ export type ApplyCheckoutEmailOptions = Omit<ResolveBuyerOptions, "session">;
 export async function applyCheckoutEmailEvent(event: unknown, options: ApplyCheckoutEmailOptions = {}): Promise<ApplyCheckoutEmailResult> {
   const parsed = parseCheckoutEmailEvent(event);
   if (!parsed.ok) {
-    if (parsed.reason === "ignored") return { kind: "ignored", eventType: parsed.eventType ?? "unknown" };
+    if (parsed.reason === "ignored") return { kind: "ignored", eventType: parsed.eventType };
     return { kind: parsed.reason };
   }
 
@@ -98,5 +99,5 @@ export async function applyCheckoutEmailEvent(event: unknown, options: ApplyChec
   if (!buyer.email) {
     return { kind: "missing_email", buyer, eventId: parsed.event.id, next: nextEmailStep(buyer) };
   }
-  return { kind: "ready", buyer, eventId: parsed.event.id };
+  return { kind: "ready", buyer: { ...buyer, email: buyer.email }, eventId: parsed.event.id };
 }

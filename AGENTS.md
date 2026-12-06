@@ -36,7 +36,7 @@ It does not verify webhook signatures (use the Hamichi Webhook Kit first). It is
 
 ```bash
 npm ci
-npm test          # 44 tests, node --test, no network
+npm test          # 51 tests, node --test, no network
 npm run verify    # typecheck + lint + coverage gate + CommonJS load check
 ```
 
